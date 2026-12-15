@@ -12,10 +12,18 @@
 
 ## 安装和卸载
 
-下载 [Starry Bear 0.4.6 安装包](dist/dsh-theme-starry-bear-0.4.6.tgz)。先确认 Desktop 已启动过一次，再完整退出客户端。使用 Harness 的 DSH 命令行运行：
+从 [GitHub Releases](https://github.com/zuoyi0177/starry-bear/releases/tag/v0.4.6) 下载 [Starry Bear 0.4.6 安装包](https://github.com/zuoyi0177/starry-bear/releases/download/v0.4.6/dsh-theme-starry-bear-0.4.6.tgz)，保留 `.tgz` 文件。先确认 Desktop 已正常启动过一次，再完整退出客户端。
+
+在 PowerShell 中安装。将示例路径换成下载文件的实际路径：
 
 ```powershell
 dsh plugin --profile desktop add "C:\完整路径\dsh-theme-starry-bear-0.4.6.tgz"
+```
+
+如果 Windows 找不到 `dsh`，可从 Harness 的「应用」→「管理 dsh 命令」添加命令，也可直接调用 Desktop 安装目录里的 `resources\runtime\cli\bin\dsh.cmd`：
+
+```powershell
+& "C:\Harness安装目录\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "C:\完整路径\dsh-theme-starry-bear-0.4.6.tgz"
 ```
 
 启动客户端即可看到主题。卸载时先完整退出，运行 `dsh plugin --profile desktop remove dsh-theme-starry-bear`，再启动客户端。
