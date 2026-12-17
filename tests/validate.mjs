@@ -7,7 +7,7 @@ const pluginRoot = resolve(root, 'starry-bear')
 const manifest = JSON.parse(await readFile(resolve(pluginRoot, 'package.json'), 'utf8'))
 
 assert.equal(manifest.name, 'dsh-theme-starry-bear')
-assert.equal(manifest.version, '0.4.6')
+assert.equal(manifest.version, '0.4.9')
 assert.equal(manifest.engines.dsh, '0.3.0-rc.1')
 assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
 assert.equal(manifest.dsh.client.platform, 'web')
@@ -132,3 +132,44 @@ assert.equal(styles.length, 0)
 assert.equal(canvas, undefined)
 
 console.log('Starry Bear manifest, client bundle, theme tokens, asset embedding, and lifecycle cleanup: OK')
+
+// Exercise the welcome lifecycle independently of the native editor.
+const source = await readFile(resolve(pluginRoot,'src/welcome.js'),'utf8')
+let sync, current, saved, reduce = false
+globalThis.MutationObserver = class { constructor(fn){sync=fn} observe(){} disconnect(){} }
+globalThis.localStorage = { getItem:()=>saved, setItem:(_,v)=>saved=v }
+window.matchMedia=()=>({matches:reduce})
+const host={prepend(v){current=v;v.parentNode=this}}
+document.querySelector=()=>host
+document.createElement=()=>Object.assign(new EventTarget(),{
+  input:new EventTarget(),querySelector(){return this.input},
+  setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},remove(){current=null}
+})
+const mount = new Function(source+';return mountWelcome')()
+let stop=mount()
+assert.equal(current['data-sb-intro'],'')
+current.dispatchEvent(Object.assign(new Event('animationend'),{animationName:'sb-arrive'}))
+assert.equal(current['data-sb-intro'],undefined)
+current.parentNode=null
+sync()
+assert.equal(current['data-sb-intro'],undefined)
+current.input.checked=false
+current.input.dispatchEvent(new Event('change'))
+assert.equal(saved,'off')
+assert.ok(pointerFlags.has('data-sb-motion-off'))
+stop()
+stop=mount()
+assert.equal(current.input.checked,false)
+assert.equal(current['data-sb-intro'],undefined)
+current.input.checked=true
+current.input.dispatchEvent(new Event('change'))
+assert.equal(current['data-sb-intro'],undefined)
+assert.equal(saved,'on')
+stop()
+reduce=true
+stop=mount()
+assert.equal(current['data-sb-intro'],undefined)
+stop()
+assert.equal(pointerFlags.size,0)
+console.log('Welcome intro, toggle, persistence and reduced motion: OK')
+

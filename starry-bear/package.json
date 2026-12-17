@@ -1,6 +1,6 @@
 {
   "name": "dsh-theme-starry-bear",
-  "version": "0.4.6",
+  "version": "0.4.9",
   "description": "Starry Bear pale-blue theme for DeepSeek Harness Desktop 0.3.0-rc.1",
   "type": "module",
   "main": "index.js",
